@@ -79,27 +79,33 @@ export default function Dashboard() {
 
           <nav>
 
-            <Link className="dashboard-menu active" to="/dashboard">
-              <LayoutDashboard size={16} />
-              Dashboard
-            </Link>
+              <Link className="dashboard-menu active" to="/relatorios">
+                <LayoutDashboard size={16} />
+                Dashboard
+              </Link>
 
-            <Link className="dashboard-menu" to="/tarefas">
-              <ClipboardCheck size={16} />
-              Minhas Tarefas
-            </Link>
+              <Link className="dashboard-menu" to="/tarefas">
+                <ClipboardCheck size={16} />
+                Minhas Tarefas
+              </Link>
 
-            <Link className="dashboard-menu" to="/usuarios">
-              <Users size={16} />
-              Equipe
-            </Link>
+              <Link className="dashboard-menu" to="/usuarios">
+                <Users size={16} />
+                Equipe
+              </Link>
 
-            <Link className="dashboard-menu" to="/dashboard">
-              <BarChart3 size={16} />
-              Relatórios
-            </Link>
+              <Link className="dashboard-menu" to="/relatorios">
+                <BarChart3 size={16} />
+                Relatórios
+              </Link>
 
-          </nav>
+            </nav>
+
+            <div className="dashboard-sidebar-motto">
+              <span>GESTÃO</span>
+              <span>ORGANIZAÇÃO</span>
+              <span>RESULTADOS</span>
+            </div>
 
           <button
             className="dashboard-logout"
