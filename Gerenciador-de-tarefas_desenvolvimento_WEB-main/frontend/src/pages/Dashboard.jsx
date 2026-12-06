@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../services/api';
 import {
   LogOut,
   LayoutDashboard,
@@ -48,8 +50,26 @@ const dashboardDemo = {
 
 export default function Dashboard() {
   const { usuario, logout } = useAuth();
+  const [dashboard, setDashboard] = useState(null);
+  const [erro, setErro] = useState('');
 
-  const d = dashboardDemo;
+    useEffect(() => {
+    api.get('/dashboard')
+      .then((response) => {
+        setDashboard(response.data);
+      })
+      .catch(() => {
+        setDashboard({ resumo: dashboardDemo });
+      });
+  }, []);
+
+  
+
+  const d = dashboard?.resumo;
+
+  if (!d) {
+    return <div>Carregando Dashboard...</div>;
+  }
 
   return (
     <div className="dashboard-page">
@@ -101,19 +121,18 @@ export default function Dashboard() {
 
             </nav>
 
-            <div className="dashboard-sidebar-motto">
-              <span>GESTÃO</span>
-              <span>ORGANIZAÇÃO</span>
-              <span>RESULTADOS</span>
-            </div>
+            <div className="dashboard-sidebar-bottom">
+              <div className="dashboard-sidebar-motto">
+                <span>GESTÃO</span>
+                <span>ORGANIZAÇÃO</span>
+                <span>RESULTADOS</span>
+              </div>
 
-          <button
-            className="dashboard-logout"
-            onClick={logout}
-          >
-            <LogOut size={16} />
-            Sair
-          </button>
+              <button className="dashboard-logout" onClick={logout}>
+                <LogOut size={16} />
+                Sair
+              </button>
+            </div>
 
         </aside>
 
