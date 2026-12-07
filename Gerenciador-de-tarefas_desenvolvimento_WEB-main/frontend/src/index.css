@@ -8,13 +8,13 @@
 
 
 .dashboard-header {
-  height: 205px;
+  height: 90px;
   background: #ffffff;
-  border-bottom: 3px solid #cfc8c8;
+  border-bottom: 1px solid #cfc8c8;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  padding: 22px 55px 35px;
+  padding: 0 40px;
 }
 
 .dashboard-logo {
@@ -62,20 +62,39 @@
 /* ---------- MENU LATERAL ---------- */
 
 .dashboard-sidebar {
-  width: 263px;
+  width: 270px;
+  height: 430px;
+  align-self: flex-start;
   background: #102746;
-  margin: 50px 0 20px 50px;
-  border-radius: 7px;
-  padding: 28px 18px;
+  margin: 55px 0 20px 30px;
+  border-radius: 8px;
+  padding: 22px 16px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   box-shadow: 0 4px 14px rgba(16, 39, 70, 0.12);
 }
 
 .dashboard-sidebar nav {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+  height: auto;
+}
+
+.dashboard-sidebar-motto {
+  margin: 20px 14px 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(219, 229, 242, 0.18);
+}
+
+.dashboard-sidebar-motto span {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 1.7;
+  color: rgba(219, 229, 242, 0.48);
 }
 
 .dashboard-menu {
@@ -83,28 +102,33 @@
   text-decoration: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px 18px;
-  border-radius: 4px;
-  font-size: 17px;
+  gap: 11px;
+  padding: 16px 14px;
+  border-radius: 5px;
+  font-size: 16px;
 }
 
 .dashboard-menu:hover,
 .dashboard-menu.active {
   background: #1d385e;
   color: #ffffff;
+  font-weight: 600;
 }
 
 .dashboard-logout {
   border: 0;
+  border-top: 1px solid rgba(219, 229, 242, 0.18);
   background: transparent;
   color: #dbe5f2;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 13px 18px;
-  font-size: 14px;
+  gap: 11px;
+  padding: 16px 14px 4px;
+  margin-top: 30px;
+  font-size: 15px;
   text-align: left;
+  cursor: pointer;
+  
 }
 
 
@@ -387,3 +411,555 @@
     grid-template-columns: 1fr;
   }
 }
+/* ---------- TAREFAS ---------- */
+
+.content.standalone {
+  min-height: 100vh;
+  background: #f4f5f7;
+  color: #14213d;
+  padding: 40px 55px;
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.topbar > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.topbar a {
+  color: #102746;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #14213d;
+}
+
+.primary {
+  background: #102746;
+  color: #ffffff !important;
+  text-decoration: none;
+  padding: 11px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.primary:hover {
+  background: #1d385e;
+}
+
+.filters {
+  background: #ffffff;
+  border: 1px solid #e0e3e8;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 10px rgba(20, 33, 61, 0.06);
+}
+
+.filters select {
+  min-width: 180px;
+  padding: 9px 12px;
+  border: 1px solid #d5dae1;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #14213d;
+  font-size: 13px;
+}
+
+.table-wrap {
+  background: #ffffff;
+  border: 1px solid #e0e3e8;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(20, 33, 61, 0.08);
+}
+
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-wrap th {
+  background: #102746;
+  color: #ffffff;
+  padding: 13px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.table-wrap td {
+  padding: 14px;
+  border-bottom: 1px solid #edf0f3;
+  color: #3f4b5f;
+  font-size: 13px;
+}
+
+.table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table-wrap tbody tr:hover {
+  background: #f8fafc;
+}
+
+.table-wrap td:first-child {
+  min-width: 280px;
+}
+
+.table-wrap td a {
+  display: block;
+  color: #14213d;
+  text-decoration: none;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.table-wrap td a:hover {
+  color: #1d5fa7;
+}
+
+.table-wrap td small {
+  display: block;
+  color: #8a93a2;
+  font-size: 11px;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 12px;
+  background: #e9eef5;
+  color: #42526a;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 750px) {
+  .content.standalone {
+    padding: 25px 15px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .table-wrap table {
+    min-width: 800px;
+  }
+}
+
+
+/* ---------- AJUSTE VISUAL TAREFAS ---------- */
+
+.topbar h1 {
+  font-size: 32px;
+}
+
+.topbar a {
+  font-size: 14px;
+}
+
+.primary {
+  font-size: 14px;
+}
+
+.filters select {
+  font-size: 14px;
+}
+
+.table-wrap th {
+  font-size: 12px;
+}
+
+.table-wrap td {
+  font-size: 14px;
+}
+
+.table-wrap td a {
+  font-size: 15px;
+}
+
+.table-wrap td small {
+  font-size: 12px;
+}
+
+/* STATUS */
+
+.status {
+  padding: 6px 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status {
+  background: #e8edf3;
+  color: #42526a;
+}
+
+/* PRIORIDADE */
+
+.table-wrap td:nth-child(4) {
+  font-weight: 700;
+}
+
+.table-wrap td:nth-child(4) {
+  color: #d97706;
+}
+
+
+/* ---------- CORES DAS PRIORIDADES ---------- */
+
+.priority-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  min-width: 48px;
+}
+
+.priority-badge.alta {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.priority-badge.media {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.priority-badge.baixa {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+
+/* ---------- HOVER DAS TAREFAS ---------- */
+
+.table-wrap tbody tr {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.table-wrap tbody tr:hover {
+  background: transparent;
+}
+
+.table-wrap tbody tr:hover td {
+  background: #f8fafc;
+  box-shadow: 0 4px 12px rgba(16, 39, 70, 0.10);
+}
+
+.table-wrap tbody tr:hover td:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.table-wrap tbody tr:hover td:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+
+/* ---------- DESTAQUE NO NOME DA TAREFA ---------- */
+
+.table-wrap td a {
+  display: inline-block;
+  padding: 5px 8px;
+  margin: -5px -8px 4px;
+  border-radius: 6px;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.table-wrap td a:hover {
+  background: #eef4fb;
+  box-shadow: 0 3px 10px rgba(16, 39, 70, 0.16);
+  transform: translateY(-1px);
+}
+
+
+/* ---------- AUMENTO GERAL DAS FONTES - TAREFAS ---------- */
+
+.content.standalone {
+  font-size: 15px;
+}
+
+.topbar h1 {
+  font-size: 34px;
+}
+
+.topbar a {
+  font-size: 15px;
+}
+
+.primary {
+  font-size: 15px;
+  padding: 12px 20px;
+}
+
+.filters select {
+  font-size: 15px;
+  padding: 10px 13px;
+}
+
+.table-wrap th {
+  font-size: 13px;
+  padding: 15px 16px;
+}
+
+.table-wrap td {
+  font-size: 15px;
+  padding: 16px;
+}
+
+.table-wrap td a {
+  font-size: 16px;
+}
+
+.table-wrap td small {
+  font-size: 13px;
+}
+
+.status {
+  font-size: 12px;
+  padding: 7px 11px;
+}
+
+.priority-badge {
+  font-size: 12px;
+  padding: 6px 11px;
+  min-width: 52px;
+}
+
+
+/* ---------- PADRONIZAÇÃO COM O DASHBOARD ---------- */
+
+.content.standalone {
+  font-size: 13px;
+}
+
+.topbar h1 {
+  font-size: 28px;
+}
+
+.topbar a {
+  font-size: 13px;
+}
+
+.primary {
+  font-size: 13px;
+  padding: 11px 18px;
+}
+
+.filters select {
+  font-size: 13px;
+  padding: 9px 12px;
+}
+
+.table-wrap th {
+  font-size: 11px;
+}
+
+.table-wrap td {
+  font-size: 13px;
+}
+
+.table-wrap td a {
+  font-size: 14px;
+}
+
+.table-wrap td small {
+  font-size: 11px;
+}
+
+.status {
+  font-size: 10px;
+}
+
+.priority-badge {
+  font-size: 11px;
+}
+
+
+/* ---------- PADRÃO DE HOVER DO MENU ---------- */
+
+.topbar > div > a:first-child {
+  display: inline-block;
+  width: fit-content;
+  padding: 10px 14px;
+  margin: -10px -14px 0;
+  border-radius: 5px;
+  color: #102746;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.topbar > div > a:first-child:hover {
+  background: #1d385e;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 39, 70, 0.16);
+}
+
+/* ---------- MESMO EFEITO NO NOME DA TAREFA ---------- */
+
+.table-wrap td a {
+  display: inline-block;
+  width: fit-content;
+  padding: 10px 14px;
+  margin: -10px -14px 4px;
+  border-radius: 5px;
+  color: #14213d;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.table-wrap td a:hover {
+  background: #1d385e;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 39, 70, 0.16);
+}
+
+
+/* ---------- DETALHE DA TAREFA ---------- */
+
+.content.standalone .secondary {
+  border: 0;
+  background: #ffffff;
+  color: #102746;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(16, 39, 70, 0.10);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.content.standalone .secondary:hover {
+  background: #1d385e;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 39, 70, 0.16);
+}
+
+.detail-head {
+  margin-top: 28px;
+  background: #ffffff;
+  border: 1px solid #e0e3e8;
+  border-radius: 9px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 25px;
+  box-shadow: 0 4px 12px rgba(20, 33, 61, 0.08);
+}
+
+.detail-head h1 {
+  margin: 0 0 8px;
+  color: #14213d;
+  font-size: 28px;
+}
+
+.detail-head p {
+  margin: 0;
+  color: #7b8494;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.detail-head .status {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.info {
+  background: #ffffff;
+  border: 1px solid #e0e3e8;
+  border-radius: 8px;
+  padding: 17px 18px;
+  box-shadow: 0 3px 10px rgba(20, 33, 61, 0.06);
+}
+
+.info span {
+  display: block;
+  color: #7b8494;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.info strong {
+  display: block;
+  color: #14213d;
+  font-size: 15px;
+}
+
+.info:nth-child(4) strong {
+  color: #b45309;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.actions .primary,
+.actions .danger {
+  border: 0;
+  padding: 11px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.actions .primary {
+  background: #102746;
+  color: #ffffff;
+}
+
+.actions .primary:hover {
+  background: #1d385e;
+  box-shadow: 0 4px 12px rgba(16, 39, 70, 0.16);
+}
+
+.actions .danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.actions .danger:hover {
+  background: #fecaca;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.14);
+}
+

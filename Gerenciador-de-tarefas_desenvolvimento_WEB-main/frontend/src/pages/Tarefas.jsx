@@ -123,7 +123,11 @@ export default function Tarefas() {
                     </span>
                   </td>
 
-                  <td>{tarefa.prioridade}</td>
+                  <td>
+  <span className={`priority-badge ${tarefa.prioridade.toLowerCase()}`}>
+    {tarefa.prioridade}
+  </span>
+</td>
 
                   <td>{tarefa.percentual_atendimento}%</td>
 
