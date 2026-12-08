@@ -1,20 +1,26 @@
-# Segredos e configurações locais
+
+# Arquivos de ambiente e segredos
 .env
 .env.*
-!.env.example
-backend/.env
-frontend/.env
 **/.env
 **/.env.*
+
+# Permitir exemplos de configuração
+!.env.example
 !**/.env.example
 
-# Dependências, builds e logs
+# Dependências
 node_modules/
 **/node_modules/
+
+# Builds
 dist/
 build/
 coverage/
+
+# Logs
 *.log
+
+# Sistema operacional
 .DS_Store
-.vscode/
-.idea/
+Thumbs.db
