@@ -1,7 +1,6 @@
 const pool = require('./postgres');
 
 async function inicializarBanco() {
-  await pool.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto;`);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS areas (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(), nome VARCHAR(150) NOT NULL,

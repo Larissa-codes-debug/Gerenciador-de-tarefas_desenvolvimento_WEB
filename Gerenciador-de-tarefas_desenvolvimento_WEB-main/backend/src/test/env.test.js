@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validarAmbiente } = require('../src/config/env');
+const { validarAmbiente } = require('../config/env');
 
 function ambienteValido() {
   process.env.NODE_ENV = 'test';
@@ -39,4 +39,10 @@ test('exige CORS_ORIGINS em produção', () => {
   process.env.NODE_ENV = 'production';
   delete process.env.CORS_ORIGINS;
   assert.throws(() => validarAmbiente(), /CORS_ORIGINS/);
+});
+
+test('rejeita segredo JWT de exemplo mesmo quando tem comprimento suficiente', () => {
+  ambienteValido();
+  process.env.JWT_SECRET = 'SUBSTITUA_POR_UMA_CHAVE_ALEATORIA_FORTE_123456';
+  assert.throws(() => validarAmbiente(), /JWT_SECRET/);
 });

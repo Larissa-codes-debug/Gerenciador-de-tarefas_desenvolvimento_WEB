@@ -14,62 +14,60 @@ import {
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import logo from '../assets/LOGO_GERENCIAMENTO.png';
-
-const dashboardDemo = {
-  total: 385,
-  pendentes: 78,
-  andamento: 40,
-  concluidas: 40,
-  atrasadas: 20,
-  percentual: 78,
-
-  prioridades: [
-    { nome: 'BAIXA', valor: 20 },
-    { nome: 'MÉDIA', valor: 28 },
-    { nome: 'ALTA', valor: 35 }
-  ],
-
-  areas: [
-    { nome: 'Tecnologia', valor: 35 },
-    { nome: 'Comercial', valor: 28 },
-    { nome: 'Financeiro', valor: 20 },
-    { nome: 'Rec. Humanos', valor: 12 },
-    { nome: 'Marketing', valor: 8 }
-  ],
-
-  funcionarios: [
-    { nome: 'Ana Silva', valor: 82 },
-    { nome: 'Carlos Eduardo', valor: 72 },
-    { nome: 'Luiz Gomes', valor: 68 },
-    { nome: 'Fernanda Cruz', valor: 45 },
-    { nome: 'Michael Pereira', valor: 78 }
-  ]
-};
 
 export default function Dashboard() {
   const { usuario, logout } = useAuth();
   const [dashboard, setDashboard] = useState(null);
   const [erro, setErro] = useState('');
+  const [carregando, setCarregando] = useState(true);
 
-    useEffect(() => {
+  useEffect(() => {
+    let ativo = true;
+
     api.get('/dashboard')
-      .then((response) => {
-        setDashboard(response.data);
+      .then(({ data }) => {
+        if (!ativo) return;
+        const resumo = data.resumo || {};
+        setDashboard({
+          resumo: {
+            total: Number(resumo.total || 0),
+            pendentes: Number(resumo.pendentes || 0),
+            andamento: Number(resumo.em_andamento || 0),
+            concluidas: Number(resumo.concluidas || 0),
+            atrasadas: Number(resumo.atrasadas || 0),
+            percentual: Math.round(Number(resumo.percentual_medio || 0)),
+            prioridades: (data.por_prioridade || []).map((item) => ({
+              nome: item.prioridade,
+              valor: Number(item.total || 0),
+            })),
+            areas: (data.por_area || []).map((item) => ({
+              nome: item.nome,
+              valor: Number(item.total || 0),
+            })),
+            funcionarios: (data.por_funcionario || []).map((item) => ({
+              nome: item.nome,
+              valor: Number(item.total || 0),
+            })),
+          },
+        });
       })
-      .catch(() => {
-        setDashboard({ resumo: dashboardDemo });
+      .catch((error) => {
+        if (ativo) setErro(error.response?.data?.mensagem || 'Não foi possível carregar o dashboard.');
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
       });
-  }, []);
 
-  
+    return () => { ativo = false; };
+  }, []);
 
   const d = dashboard?.resumo;
 
-  if (!d) {
-    return <div>Carregando Dashboard...</div>;
-  }
+  if (carregando) return <div className="loading">Carregando dashboard...</div>;
+  if (erro) return <div className="content"><div className="alert error" role="alert">{erro}</div></div>;
+  if (!d) return <div className="content">Nenhum dado disponível.</div>;
 
   return (
     <div className="dashboard-page">
@@ -99,7 +97,7 @@ export default function Dashboard() {
 
           <nav>
 
-              <Link className="dashboard-menu active" to="/relatorios">
+              <Link className="dashboard-menu active" to="/dashboard">
                 <LayoutDashboard size={16} />
                 Dashboard
               </Link>
@@ -109,15 +107,18 @@ export default function Dashboard() {
                 Minhas Tarefas
               </Link>
 
-              <Link className="dashboard-menu" to="/usuarios">
-                <Users size={16} />
-                Equipe
-              </Link>
-
-              <Link className="dashboard-menu" to="/relatorios">
-                <BarChart3 size={16} />
-                Relatórios
-              </Link>
+              {['ADMIN', 'GESTOR', 'SUPERVISOR'].includes(usuario?.perfil) && (
+                <>
+                  <Link className="dashboard-menu" to="/usuarios">
+                    <Users size={16} />
+                    Equipe
+                  </Link>
+                  <Link className="dashboard-menu" to="/relatorios">
+                    <BarChart3 size={16} />
+                    Relatórios
+                  </Link>
+                </>
+              )}
 
             </nav>
 
@@ -236,7 +237,7 @@ export default function Dashboard() {
                     <div className="horizontal-track">
                       <div
                         className="horizontal-fill"
-                        style={{ width: `${item.valor * 2.4}%` }}
+                        style={{ width: `${Math.min(100, (item.valor / Math.max(1, ...d.areas.map((area) => area.valor))) * 100)}%` }}
                       />
                     </div>
 
@@ -263,7 +264,7 @@ export default function Dashboard() {
                     <div className="horizontal-track">
                       <div
                         className="horizontal-fill"
-                        style={{ width: `${item.valor}%` }}
+                        style={{ width: `${Math.min(100, item.valor)}%` }}
                       />
                     </div>
 
