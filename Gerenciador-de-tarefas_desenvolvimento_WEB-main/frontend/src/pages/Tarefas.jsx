@@ -52,10 +52,17 @@ const tarefasDemo = [
 export default function Tarefas() {
   const { usuario } = useAuth();
   const [status, setStatus] = useState('');
+  const [prioridade, setPrioridade] = useState('');
+  const [area, setArea] = useState('');
 
-  const tarefasFiltradas = status
-    ? tarefasDemo.filter((tarefa) => tarefa.status === status)
-    : tarefasDemo;
+  const tarefasFiltradas = tarefasDemo.filter((tarefa) => {
+    const correspondeStatus = !status || tarefa.status === status;
+    const correspondePrioridade =
+      !prioridade || tarefa.prioridade === prioridade;
+    const correspondeArea = !area || tarefa.area_nome === area;
+
+    return correspondeStatus && correspondePrioridade && correspondeArea;
+  });
 
   return (
     <div className="content standalone">
@@ -77,11 +84,31 @@ export default function Tarefas() {
           value={status}
           onChange={(event) => setStatus(event.target.value)}
         >
-          <option value="">Todos</option>
+          <option value="">Todos os status</option>
           <option value="PENDENTE">Pendente</option>
           <option value="EM_ANDAMENTO">Em andamento</option>
           <option value="CONCLUIDA">Concluída</option>
           <option value="CANCELADA">Cancelada</option>
+        </select>
+
+        <select
+          value={prioridade}
+          onChange={(event) => setPrioridade(event.target.value)}
+        >
+          <option value="">Todas as prioridades</option>
+          <option value="ALTA">Alta</option>
+          <option value="MEDIA">Média</option>
+          <option value="BAIXA">Baixa</option>
+        </select>
+
+        <select
+          value={area}
+          onChange={(event) => setArea(event.target.value)}
+        >
+          <option value="">Todas as áreas</option>
+          <option value="Administrativo">Administrativo</option>
+          <option value="Recursos Humanos">Recursos Humanos</option>
+          <option value="Operações">Operações</option>
         </select>
       </div>
 
