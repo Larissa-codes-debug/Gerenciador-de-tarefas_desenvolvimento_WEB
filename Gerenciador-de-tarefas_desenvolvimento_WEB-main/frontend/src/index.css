@@ -1164,12 +1164,10 @@
   }
 }
 
-..dashboard-sidebar-bottom {
-  margin-top: auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  padding-top: 18px;
+.dashboard-sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
-
 .dashboard-sidebar-motto {
   margin-bottom: 18px;
 }
