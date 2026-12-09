@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { cabecalhosSeguros, limitarRequisicoes } = require('../src/middlewares/securityMiddleware');
+const { cabecalhosSeguros, limitarRequisicoes } = require('../middlewares/securityMiddleware');
 
 function respostaFake() {
   const headers = {};

@@ -3,7 +3,7 @@ const crypto = require('crypto');
 function validarAmbiente() {
   const production = process.env.NODE_ENV === 'production';
   const secret = process.env.JWT_SECRET || '';
-  if (secret.length < 32 || /troque-esta-chave|secret|changeme|admin@123/i.test(secret)) {
+  if (secret.length < 32 || /troque-esta-chave|secret|changeme|admin@123|substitua|altere_para|exemplo/i.test(secret)) {
     throw new Error('JWT_SECRET deve conter pelo menos 32 caracteres aleatórios e não pode ser um valor de exemplo.');
   }
   if (!process.env.POSTGRES_PASSWORD) {
