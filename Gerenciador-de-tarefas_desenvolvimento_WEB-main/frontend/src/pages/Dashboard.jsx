@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import logo from '../assets/LOGO_GERENCIAMENTO.png';
 
 const dashboardDemo = {
@@ -51,7 +51,6 @@ const dashboardDemo = {
 export default function Dashboard() {
   const { usuario, logout } = useAuth();
   const [dashboard, setDashboard] = useState(null);
-  const [erro, setErro] = useState('');
 
     useEffect(() => {
     api.get('/dashboard')

@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '../services/api';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './contexto';
 
 const usuarioDemo = {
   id: 1,
@@ -69,28 +68,14 @@ export function AuthProvider({ children }) {
   }, [encerrarSessaoLocal]);
 
   const login = useCallback(async (email, senha) => {
-    if (email === 'admin@taskflow.com' && senha === '123456') {
-      localStorage.setItem('accessToken', 'demo-access-token');
-      localStorage.setItem('refreshToken', 'demo-refresh-token');
-      setUsuario(usuarioDemo);
-      return usuarioDemo;
-    }
+    const response = await api.post('/auth/login', { email, senha });
+    const { accessToken, refreshToken, usuario: usuarioLogado } = response.data;
 
-    try {
-      const { data } = await api.post('/auth/login', { email, senha });
+    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('refreshToken', refreshToken);
+    setUsuario(usuarioLogado);
 
-      if (!data.token || !data.refreshToken) {
-        throw new Error('O servidor não retornou os tokens de autenticação.');
-      }
-
-      localStorage.setItem('accessToken', data.token);
-      localStorage.setItem('refreshToken', data.refreshToken);
-      setUsuario(data.usuario);
-
-      return data.usuario;
-    } catch (error) {
-      throw error;
-    }
+    return usuarioLogado;
   }, []);
 
   const logout = useCallback(async () => {
@@ -117,12 +102,4 @@ export function AuthProvider({ children }) {
   );
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext);
 
-  if (!context) {
-    throw new Error('useAuth deve ser usado dentro de AuthProvider.');
-  }
-
-  return context;
-}

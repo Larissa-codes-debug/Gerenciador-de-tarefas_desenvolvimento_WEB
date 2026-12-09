@@ -3,19 +3,22 @@ on: [push, pull_request]
 jobs:
   qualidade:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Gerenciador-de-tarefas_desenvolvimento_WEB-main
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - uses: hadolint/hadolint-action@v3.1.0
-        with: { dockerfile: backend/Dockerfile }
+        with: { dockerfile: Gerenciador-de-tarefas_desenvolvimento_WEB-main/backend/Dockerfile }
       - uses: hadolint/hadolint-action@v3.1.0
-        with: { dockerfile: frontend/Dockerfile }
+        with: { dockerfile: Gerenciador-de-tarefas_desenvolvimento_WEB-main/frontend/Dockerfile }
       - name: Auditoria de dependências
         run: |
-          (cd backend && npm ci && npm audit --omit=dev --audit-level=high && npm run check)
-          (cd frontend && npm ci && npm audit --omit=dev --audit-level=high)
+          (cd backend && npm ci && npm audit --omit=dev --audit-level=high && npm run check && npm test)
+          (cd frontend && npm ci && npm audit --omit=dev --audit-level=high && npm run lint)
       - name: Build das imagens
         run: |
           docker build -t tarefas-backend ./backend

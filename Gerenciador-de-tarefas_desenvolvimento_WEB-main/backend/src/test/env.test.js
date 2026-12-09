@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validarAmbiente } = require('../src/config/env');
+const { validarAmbiente } = require('../config/env');
 
 function ambienteValido() {
   process.env.NODE_ENV = 'test';
