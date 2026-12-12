@@ -1,13 +1,7 @@
+
 import { useCallback, useEffect, useState } from 'react';
 import api from '../services/api';
-import { AuthContext } from './contexto';
-
-const usuarioDemo = {
-  id: 1,
-  nome: 'Ana Carolina',
-  email: 'admin@taskflow.com',
-  perfil: 'ADMIN'
-};
+import { AuthContext } from './contexto.jsx';
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
@@ -23,7 +17,9 @@ export function AuthProvider({ children }) {
     let ativo = true;
 
     const tratarExpiracao = () => {
-      if (ativo) setUsuario(null);
+      if (ativo) {
+        setUsuario(null);
+      }
     };
 
     window.addEventListener('auth:expired', tratarExpiracao);
@@ -33,14 +29,6 @@ export function AuthProvider({ children }) {
 
       if (!token) {
         if (ativo) setCarregando(false);
-        return;
-      }
-
-      if (token === 'demo-access-token') {
-        if (ativo) {
-          setUsuario(usuarioDemo);
-          setCarregando(false);
-        }
         return;
       }
 
@@ -68,10 +56,22 @@ export function AuthProvider({ children }) {
   }, [encerrarSessaoLocal]);
 
   const login = useCallback(async (email, senha) => {
-    const response = await api.post('/auth/login', { email, senha });
-    const { accessToken, refreshToken, usuario: usuarioLogado } = response.data;
+    const response = await api.post('/auth/login', {
+      email,
+      senha
+    });
 
-    localStorage.setItem('accessToken', accessToken);
+    const {
+      token,
+      refreshToken,
+      usuario: usuarioLogado
+    } = response.data;
+
+    if (!token || !refreshToken || !usuarioLogado) {
+      throw new Error('Resposta de autenticação inválida.');
+    }
+
+    localStorage.setItem('accessToken', token);
     localStorage.setItem('refreshToken', refreshToken);
     setUsuario(usuarioLogado);
 
@@ -80,11 +80,6 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     const refreshToken = localStorage.getItem('refreshToken');
-
-    if (refreshToken === 'demo-refresh-token') {
-      encerrarSessaoLocal();
-      return;
-    }
 
     try {
       if (refreshToken) {
@@ -96,10 +91,10 @@ export function AuthProvider({ children }) {
   }, [encerrarSessaoLocal]);
 
   return (
-    <AuthContext.Provider value={{ usuario, carregando, login, logout }}>
+    <AuthContext.Provider
+      value={{ usuario, carregando, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
-
-
