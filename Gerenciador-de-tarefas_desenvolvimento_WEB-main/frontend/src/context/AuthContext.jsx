@@ -17,45 +17,29 @@ export function AuthProvider({ children }) {
     let ativo = true;
 
     const tratarExpiracao = () => {
-      if (!ativo) return;
-
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-      setUsuario(null);
+      if (ativo) {
+        setUsuario(null);
+      }
     };
+
+    window.addEventListener('auth:expired', tratarExpiracao);
 
     async function carregarUsuario() {
       const token = localStorage.getItem('accessToken');
 
       if (!token) {
-        if (ativo) {
-          setUsuario(null);
-          setCarregando(false);
-        }
+        if (ativo) setCarregando(false);
         return;
       }
 
       try {
-        const response = await api.get('/auth/me');
+        const { data } = await api.get('/auth/me');
 
-        if (!ativo) return;
-
-        const usuarioAutenticado =
-          response.data?.usuario ??
-          response.data?.user ??
-          response.data;
-
-        if (!usuarioAutenticado) {
-          throw new Error('Dados do usuário não encontrados.');
-        }
-
-        setUsuario(usuarioAutenticado);
-      } catch {
         if (ativo) {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          setUsuario(null);
+          setUsuario(data);
         }
+      } catch {
+        encerrarSessaoLocal();
       } finally {
         if (ativo) {
           setCarregando(false);
@@ -63,58 +47,35 @@ export function AuthProvider({ children }) {
       }
     }
 
-    window.addEventListener('auth:expired', tratarExpiracao);
-
     carregarUsuario();
 
     return () => {
       ativo = false;
       window.removeEventListener('auth:expired', tratarExpiracao);
     };
-  }, []);
+  }, [encerrarSessaoLocal]);
 
   const login = useCallback(async (email, senha) => {
-    try {
-      const response = await api.post('/auth/login', {
-        email: email.trim(),
-        senha
-      });
+    const response = await api.post('/auth/login', {
+      email,
+      senha
+    });
 
-      const dados = response.data;
+    const {
+      token,
+      refreshToken,
+      usuario: usuarioLogado
+    } = response.data;
 
-      const accessToken =
-        dados?.accessToken ?? dados?.access_token;
-
-      const refreshToken =
-        dados?.refreshToken ?? dados?.refresh_token;
-
-      const usuarioLogado =
-        dados?.usuario ?? dados?.user;
-
-      if (!accessToken || !usuarioLogado) {
-        throw new Error(
-          'Resposta inválida do servidor durante a autenticação.'
-        );
-      }
-
-      localStorage.setItem('accessToken', accessToken);
-
-      if (refreshToken) {
-        localStorage.setItem('refreshToken', refreshToken);
-      } else {
-        localStorage.removeItem('refreshToken');
-      }
-
-      setUsuario(usuarioLogado);
-
-      return usuarioLogado;
-    } catch (error) {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-      setUsuario(null);
-
-      throw error;
+    if (!token || !refreshToken || !usuarioLogado) {
+      throw new Error('Resposta de autenticação inválida.');
     }
+
+    localStorage.setItem('accessToken', token);
+    localStorage.setItem('refreshToken', refreshToken);
+    setUsuario(usuarioLogado);
+
+    return usuarioLogado;
   }, []);
 
   const logout = useCallback(async () => {
@@ -124,8 +85,6 @@ export function AuthProvider({ children }) {
       if (refreshToken) {
         await api.post('/auth/logout', { refreshToken });
       }
-    } catch {
-      // A sessão local será encerrada mesmo se a API estiver indisponível.
     } finally {
       encerrarSessaoLocal();
     }
@@ -133,15 +92,9 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{
-        usuario,
-        carregando,
-        login,
-        logout
-      }}
+      value={{ usuario, carregando, login, logout }}
     >
       {children}
     </AuthContext.Provider>
   );
 }
-
