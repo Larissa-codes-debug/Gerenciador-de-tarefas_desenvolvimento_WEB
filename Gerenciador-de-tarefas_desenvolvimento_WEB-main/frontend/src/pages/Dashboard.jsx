@@ -64,7 +64,17 @@ export default function Dashboard() {
 
   
 
-  const d = dashboard?.resumo;
+  const r = dashboard?.resumo;
+  const d = r && {
+    ...r,
+    andamento: r.andamento ?? r.em_andamento,
+    percentual: Number(r.percentual ?? r.percentual_medio),
+    prioridades: r.prioridades ?? (dashboard.por_prioridade || []).map((i) => ({
+      nome: i.prioridade === 'MEDIA' ? 'MÉDIA' : i.prioridade, valor: i.total })),
+    areas: r.areas ?? (dashboard.por_area || []).map((i) => ({ nome: i.nome, valor: i.total })),
+    funcionarios: r.funcionarios ?? (dashboard.por_funcionario || []).map((i) => ({
+      nome: i.nome, valor: r.total ? Math.round((i.total * 100) / r.total) : 0 })),
+  };
 
   if (!d) {
     return <div>Carregando Dashboard...</div>;

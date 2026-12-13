@@ -158,6 +158,9 @@ services:
   frontend:
     <<: *hardening
 
+    ports:
+    - "5173:8080"
+
     build:
       context: ./frontend
       args:

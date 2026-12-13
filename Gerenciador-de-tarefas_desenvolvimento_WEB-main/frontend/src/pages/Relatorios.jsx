@@ -1,217 +1,88 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../services/api';
 
-const dados = [
-  { funcionario: 'Ana Souza', area: 'Tecnologia', setor: 'Desenvolvimento', funcao: 'Desenvolvedora', equipe: 'Equipe A', status: 'Concluída', prioridade: 'Alta', tarefas: 18 },
-  { funcionario: 'Carlos Lima', area: 'Administrativo', setor: 'Financeiro', funcao: 'Analista', equipe: 'Equipe B', status: 'Em andamento', prioridade: 'Média', tarefas: 12 },
-  { funcionario: 'Mariana Alves', area: 'Tecnologia', setor: 'Desenvolvimento', funcao: 'Desenvolvedora', equipe: 'Equipe A', status: 'Pendente', prioridade: 'Alta', tarefas: 9 },
-  { funcionario: 'João Santos', area: 'Comercial', setor: 'Vendas', funcao: 'Vendedor', equipe: 'Equipe C', status: 'Concluída', prioridade: 'Baixa', tarefas: 21 },
-  { funcionario: 'Pedro Oliveira', area: 'Administrativo', setor: 'RH', funcao: 'Analista', equipe: 'Equipe B', status: 'Em andamento', prioridade: 'Média', tarefas: 15 },
-];
+export default function Relatorios() {
+  const [linhas, setLinhas] = useState([]);
+  const [filtros, setFiltros] = useState({ status: '', prioridade: '', data_inicio: '', data_fim: '' });
+  const [erro, setErro] = useState('');
 
-function Relatorios() {
-  const [filtros, setFiltros] = useState({
-    funcionario: '',
-    area: '',
-    setor: '',
-    funcao: '',
-    equipe: '',
-    status: '',
-    prioridade: '',
-    periodo: 'mensal',
-  });
-
-  const alterarFiltro = (campo, valor) => {
-    setFiltros({ ...filtros, [campo]: valor });
-  };
-
-  const resultados = useMemo(() => {
-    return dados.filter((item) =>
-      (!filtros.funcionario || item.funcionario === filtros.funcionario) &&
-      (!filtros.area || item.area === filtros.area) &&
-      (!filtros.setor || item.setor === filtros.setor) &&
-      (!filtros.funcao || item.funcao === filtros.funcao) &&
-      (!filtros.equipe || item.equipe === filtros.equipe) &&
-      (!filtros.status || item.status === filtros.status) &&
-      (!filtros.prioridade || item.prioridade === filtros.prioridade)
-    );
+  useEffect(() => {
+    const params = Object.fromEntries(Object.entries(filtros).filter(([, v]) => v));
+    api.get('/dashboard/relatorio', { params })
+      .then(({ data }) => { setLinhas(data); setErro(''); })
+      .catch((e) => { setLinhas([]); setErro(e.response?.data?.mensagem || 'Erro ao gerar o relatório.'); });
   }, [filtros]);
 
-  const totalTarefas = resultados.reduce((total, item) => total + item.tarefas, 0);
-  const concluidas = resultados.filter((item) => item.status === 'Concluída').length;
-  const andamento = resultados.filter((item) => item.status === 'Em andamento').length;
-  const pendentes = resultados.filter((item) => item.status === 'Pendente').length;
+  const alterar = (e) => setFiltros({ ...filtros, [e.target.name]: e.target.value });
 
-  const limparFiltros = () => {
-    setFiltros({
-      funcionario: '',
-      area: '',
-      setor: '',
-      funcao: '',
-      equipe: '',
-      status: '',
-      prioridade: '',
-      periodo: 'mensal',
-    });
-  };
+  const funcionarios = {};
+  linhas.forEach((l) => {
+    const f = funcionarios[l.responsavel] || { total: 0, concluidas: 0, soma: 0 };
+    f.total += 1;
+    f.concluidas += l.status === 'CONCLUIDA' ? 1 : 0;
+    f.soma += Number(l.percentual_atendimento);
+    funcionarios[l.responsavel] = f;
+  });
 
   return (
     <div className="content standalone">
-
-      <div className="topbar">
+      <header className="topbar">
         <div>
           <Link to="/dashboard">← Dashboard</Link>
           <h1>Relatórios</h1>
         </div>
+      </header>
+
+      {erro && <div className="alert error">{erro}</div>}
+
+      <div className="filters">
+        <select name="status" value={filtros.status} onChange={alterar}>
+          <option value="">Todos os status</option>
+          <option value="PENDENTE">Pendente</option>
+          <option value="EM_ANDAMENTO">Em andamento</option>
+          <option value="CONCLUIDA">Concluída</option>
+          <option value="CANCELADA">Cancelada</option>
+        </select>
+        <select name="prioridade" value={filtros.prioridade} onChange={alterar}>
+          <option value="">Todas as prioridades</option>
+          <option value="ALTA">Alta</option>
+          <option value="MEDIA">Média</option>
+          <option value="BAIXA">Baixa</option>
+        </select>
+        <label>De <input type="date" name="data_inicio" value={filtros.data_inicio} onChange={alterar} /></label>
+        <label>Até <input type="date" name="data_fim" value={filtros.data_fim} onChange={alterar} /></label>
       </div>
 
-      <p className="reports-description">
-        Consulte e analise as atividades da equipe.
-      </p>
+      <h2>Desempenho por funcionário</h2>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Funcionário</th><th>Tarefas</th><th>Concluídas</th><th>Atendimento médio</th></tr></thead>
+          <tbody>
+            {Object.entries(funcionarios).map(([nome, f]) => (
+              <tr key={nome}><td>{nome}</td><td>{f.total}</td><td>{f.concluidas}</td><td>{Math.round(f.soma / f.total)}%</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      <section className="filters reports-filters">
-        <div className="reports-section-header">
-          <h2>Filtros de análise</h2>
-          <span>Refine os resultados do relatório</span>
-        </div>
-
-        <div className="reports-filter-grid">
-
-          <select value={filtros.funcionario} onChange={(e) => alterarFiltro('funcionario', e.target.value)}>
-            <option value="">Funcionário</option>
-            <option>Ana Souza</option>
-            <option>Carlos Lima</option>
-            <option>Mariana Alves</option>
-            <option>João Santos</option>
-            <option>Pedro Oliveira</option>
-          </select>
-
-          <select value={filtros.area} onChange={(e) => alterarFiltro('area', e.target.value)}>
-            <option value="">Área</option>
-            <option>Tecnologia</option>
-            <option>Administrativo</option>
-            <option>Comercial</option>
-          </select>
-
-          <select value={filtros.setor} onChange={(e) => alterarFiltro('setor', e.target.value)}>
-            <option value="">Setor</option>
-            <option>Desenvolvimento</option>
-            <option>Financeiro</option>
-            <option>Vendas</option>
-            <option>RH</option>
-          </select>
-
-          <select value={filtros.funcao} onChange={(e) => alterarFiltro('funcao', e.target.value)}>
-            <option value="">Função</option>
-            <option>Desenvolvedora</option>
-            <option>Analista</option>
-            <option>Vendedor</option>
-          </select>
-
-          <select value={filtros.equipe} onChange={(e) => alterarFiltro('equipe', e.target.value)}>
-            <option value="">Equipe</option>
-            <option>Equipe A</option>
-            <option>Equipe B</option>
-            <option>Equipe C</option>
-          </select>
-
-          <select value={filtros.status} onChange={(e) => alterarFiltro('status', e.target.value)}>
-            <option value="">Status</option>
-            <option>Concluída</option>
-            <option>Em andamento</option>
-            <option>Pendente</option>
-          </select>
-
-          <select value={filtros.prioridade} onChange={(e) => alterarFiltro('prioridade', e.target.value)}>
-            <option value="">Prioridade</option>
-            <option>Alta</option>
-            <option>Média</option>
-            <option>Baixa</option>
-          </select>
-
-          <select value={filtros.periodo} onChange={(e) => alterarFiltro('periodo', e.target.value)}>
-            <option value="diario">Diário</option>
-            <option value="semanal">Semanal</option>
-            <option value="mensal">Mensal</option>
-            <option value="anual">Anual</option>
-          </select>
-
-        </div>
-
-        <button className="secondary reports-clear" onClick={limparFiltros}>
-          Limpar filtros
-        </button>
-      </section>
-
-      <section className="reports-stats">
-
-        <div className="stat-card">
-          <strong>{totalTarefas}</strong>
-          <span>Tarefas analisadas</span>
-        </div>
-
-        <div className="stat-card">
-          <strong>{concluidas}</strong>
-          <span>Concluídas</span>
-        </div>
-
-        <div className="stat-card">
-          <strong>{andamento}</strong>
-          <span>Em andamento</span>
-        </div>
-
-        <div className="stat-card">
-          <strong>{pendentes}</strong>
-          <span>Pendentes</span>
-        </div>
-
-      </section>
-
-      <section className="reports-results">
-
-        <div className="reports-section-header">
-          <h2>Desempenho por funcionário</h2>
-          <span>{resultados.length} funcionário(s) encontrado(s)</span>
-        </div>
-
-        {resultados.length === 0 ? (
-          <p className="reports-empty">
-            Nenhum resultado encontrado para os filtros selecionados.
-          </p>
-        ) : (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Funcionário</th>
-                  <th>Área</th>
-                  <th>Equipe</th>
-                  <th>Status</th>
-                  <th>Prioridade</th>
-                  <th>Tarefas</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {resultados.map((item) => (
-                  <tr key={item.funcionario}>
-                    <td>{item.funcionario}</td>
-                    <td>{item.area}</td>
-                    <td>{item.equipe}</td>
-                    <td>{item.status}</td>
-                    <td>{item.prioridade}</td>
-                    <td>{item.tarefas}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-      </section>
-
+      <h2>Tarefas ({linhas.length})</h2>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>Tarefa</th><th>Área</th><th>Responsável</th><th>Status</th><th>Prazo</th></tr></thead>
+          <tbody>
+            {linhas.map((l) => (
+              <tr key={l.id}>
+                <td><Link to={`/tarefas/${l.id}`}>{l.titulo}</Link></td>
+                <td>{l.area}</td>
+                <td>{l.responsavel}</td>
+                <td>{l.status}</td>
+                <td>{new Date(l.prazo).toLocaleDateString('pt-BR')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
-
-export default Relatorios;

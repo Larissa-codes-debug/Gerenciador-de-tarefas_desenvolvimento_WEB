@@ -69,7 +69,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, senha) => {
     const response = await api.post('/auth/login', { email, senha });
-    const { accessToken, refreshToken, usuario: usuarioLogado } = response.data;
+    const { token: accessToken, refreshToken, usuario: usuarioLogado } = response.data;
 
     localStorage.setItem('accessToken', accessToken);
     localStorage.setItem('refreshToken', refreshToken);

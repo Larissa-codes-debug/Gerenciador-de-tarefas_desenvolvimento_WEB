@@ -16,7 +16,7 @@ async function criar(req,res){
   if(equipe_ids.length>100||usuario_ids.length>100||funcao_ids.length>100)return res.status(400).json({mensagem:'Limite de 100 relacionamentos por operação.'});
   client=await pool.connect();
   await client.query('BEGIN');
-  const r=await client.query(`INSERT INTO tarefas(titulo,descricao,area_id,setor_id,responsavel_id,prazo,custo_estimado,prioridade,status,percentual_atendimento,data_inicio,data_conclusao) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,CASE WHEN $9='EM_ANDAMENTO' THEN NOW() END,CASE WHEN $9='CONCLUIDA' THEN NOW() END) RETURNING *`,[String(titulo).trim(),String(descricao).trim(),area_id,setor_id||null,responsavel_id,prazo,custo_estimado,prioridade,status,percentual_atendimento]);
+  const r=await client.query(`INSERT INTO tarefas(titulo,descricao,area_id,setor_id,responsavel_id,prazo,custo_estimado,prioridade,status,percentual_atendimento,data_inicio,data_conclusao) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::varchar,$10,CASE WHEN $9::varchar='EM_ANDAMENTO' THEN NOW() END,CASE WHEN $9::varchar='CONCLUIDA' THEN NOW() END) RETURNING *`,[String(titulo).trim(),String(descricao).trim(),area_id,setor_id||null,responsavel_id,prazo,custo_estimado,prioridade,status,percentual_atendimento]);
   const t=r.rows[0];
   await sincronizarRelacionamentos(t.id,{equipe_ids,usuario_ids,funcao_ids},client);
   await client.query('COMMIT');
